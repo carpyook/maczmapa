@@ -59,3 +59,35 @@ docker compose exec php composer dump-autoload
 ## Autorzy
 
 - Mateusz Karpiuk
+
+## Diagram ERD bazy danych
+
+```mermaid
+erDiagram
+    PLACES ||--o{ PRICE_REPORTS : "ma ceny"
+    PRODUCTS ||--o{ PRICE_REPORTS : "jest wyceniany"
+    PLACES {
+        bigint id PK
+        varchar name
+        varchar district
+        varchar address
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    PRODUCTS {
+        bigint id PK
+        varchar name UK
+        varchar category "matcha | coffee"
+    }
+    PRICE_REPORTS {
+        bigint id PK
+        bigint place_id FK "ON DELETE CASCADE"
+        bigint product_id FK "ON DELETE RESTRICT"
+        numeric price "CHECK > 0"
+        varchar status "pending | accepted | rejected"
+        timestamptz created_at
+    }
+```
+
+Schemat i dane demonstracyjne (`docker/db/*.sql`) ładują się automatycznie przy pierwszym uruchomieniu pustej bazy.
+Reset bazy: `docker compose down -v && docker compose up -d`.

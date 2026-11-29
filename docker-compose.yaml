@@ -16,6 +16,8 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+    env_file:
+      - .env
     volumes:
       - .:/app
     depends_on:

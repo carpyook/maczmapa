@@ -20,4 +20,11 @@ final class DefaultController extends AppController
             'pageTitle' => 'Nie znaleziono strony',
         ]);
     }
+
+    public function serverError(): void
+    {
+        $this->render('error', [
+            'pageTitle' => 'Błąd serwera',
+        ]);
+    }
 }
