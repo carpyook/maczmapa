@@ -4,36 +4,47 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Database;
+use App\Repository\PlaceRepository;
+use App\Repository\PriceRepository;
+
 final class PlaceController extends AppController
 {
-    // Dane przykładowe (zmyślone). Zastąpimy je bazą danych w kolejnych labach.
-    private const PLACES = [
-        1 => ['name' => 'Zielona Filiżanka', 'district' => 'Kazimierz', 'matchaPrice' => 22.00, 'coffeePrice' => 14.00],
-        2 => ['name' => 'Liść i Ziarno', 'district' => 'Stare Miasto', 'matchaPrice' => 25.00, 'coffeePrice' => 15.00],
-        3 => ['name' => 'Kawa na Rogu', 'district' => 'Podgórze', 'matchaPrice' => 19.00, 'coffeePrice' => 12.00],
-    ];
+    private const RANKING_PRODUCT = 'Matcha latte';
+
+    private PlaceRepository $places;
+    private PriceRepository $prices;
+
+    public function __construct()
+    {
+        $connection = (new Database())->connect();
+        $this->places = new PlaceRepository($connection);
+        $this->prices = new PriceRepository($connection);
+    }
 
     public function index(): void
     {
         $this->render('places', [
-            'pageTitle' => 'Miejsca z matchą',
-            'places' => self::PLACES,
+            'pageTitle' => 'Ranking cen matchy',
+            'productName' => self::RANKING_PRODUCT,
+            'ranking' => $this->prices->findRanking(self::RANKING_PRODUCT),
         ]);
     }
 
     public function show(int $id): void
     {
-        if (!isset(self::PLACES[$id])) {
+        $place = $this->places->find($id);
+
+        if ($place === null) {
             http_response_code(404);
-            $this->render('not-found', ['pageTitle' => 'Nie znaleziono miejsca']);
+            $this->render('not-found', ['pageTitle' => 'Nie znaleziono lokalu']);
             return;
         }
 
-        $place = self::PLACES[$id];
-
         $this->render('place', [
-            'pageTitle' => $place['name'],
+            'pageTitle' => $place->getName(),
             'place' => $place,
+            'prices' => $this->prices->findCurrentForPlace($id),
         ]);
     }
 }
