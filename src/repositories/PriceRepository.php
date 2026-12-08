@@ -52,6 +52,37 @@ final class PriceRepository
         return array_map($this->mapRowToPrice(...), $statement->fetchAll());
     }
 
+    /** @return list<Price> Zgłoszenia czekające na weryfikację, najnowsze pierwsze. */
+    public function findPending(): array
+    {
+        $statement = $this->database->query(
+            'SELECT r.place_id, pl.name AS place_name, pl.district,
+                    pr.name AS product_name, r.price, r.status, r.created_at
+             FROM price_reports r
+             JOIN places pl ON pl.id = r.place_id
+             JOIN products pr ON pr.id = r.product_id
+             WHERE r.status = \'pending\'
+             ORDER BY r.created_at DESC'
+        );
+
+        return array_map($this->mapRowToPrice(...), $statement->fetchAll());
+    }
+
+    /** Nowe zgłoszenie zawsze czeka na weryfikację (status pending). */
+    public function report(int $placeId, int $productId, float $price, int $userId): void
+    {
+        $statement = $this->database->prepare(
+            'INSERT INTO price_reports (place_id, product_id, price, user_id)
+             VALUES (:place_id, :product_id, :price, :user_id)'
+        );
+        $statement->execute([
+            'place_id' => $placeId,
+            'product_id' => $productId,
+            'price' => number_format($price, 2, '.', ''),
+            'user_id' => $userId,
+        ]);
+    }
+
     /** @param array<string, mixed> $row */
     private function mapRowToPrice(array $row): Price
     {
