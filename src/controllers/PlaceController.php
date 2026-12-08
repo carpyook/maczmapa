@@ -45,6 +45,7 @@ final class PlaceController extends AppController
             'pageTitle' => $place->getName(),
             'place' => $place,
             'prices' => $this->prices->findCurrentForPlace($id),
+            'reported' => isset($_GET['reported']),
         ]);
     }
 }
