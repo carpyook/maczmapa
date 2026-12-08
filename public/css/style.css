@@ -290,3 +290,91 @@ html {
 .theme-toggle:hover {
   background: var(--color-brand-soft);
 }
+
+/* 7. Formularze i komunikaty */
+.form-card {
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 1px;
+}
+
+.form .button {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alert {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 0.6rem;
+}
+
+.alert ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.alert-error {
+  border: 1px solid #b42318;
+  background: #fef3f2;
+  color: #7a271a;
+}
+
+.alert-success {
+  border: 1px solid var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-text);
+}
+
+html[data-theme="dark"] .alert-error {
+  border-color: #f97066;
+  background: #3b1512;
+  color: #fecdca;
+}
+
+.link-button {
+  padding: 0.4rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  background: var(--color-brand-soft);
+}
