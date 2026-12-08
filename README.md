@@ -33,6 +33,15 @@ docker compose up --build -d
 docker compose exec php composer dump-autoload
 ```
 
+## Konta demonstracyjne
+
+| Rola | E-mail | Hasło | Co może |
+|---|---|---|---|
+| Użytkownik | `user@maczmapa.test` | `Matcha123!` | zgłaszać ceny (`/prices/new`) |
+| Administrator | `admin@maczmapa.test` | `Matcha123!` | to samo + przegląd zgłoszeń (`/admin/prices`) |
+
+Własne konto można założyć pod `/register`.
+
 ## Adresy usług
 
 | Usługa | Adres |
@@ -42,12 +51,28 @@ docker compose exec php composer dump-autoload
 | Mailpit | http://localhost:8025 |
 | PostgreSQL | localhost:5433 |
 
+## Routing
+
+| Metoda | Adres | Kontroler | Dostęp |
+|---|---|---|---|
+| GET | `/` | `DefaultController::index` | wszyscy |
+| GET | `/places` | `PlaceController::index` | wszyscy |
+| GET | `/places/{id}` | `PlaceController::show` | wszyscy (404 dla nieznanego id) |
+| GET, POST | `/login` | `SecurityController::login` | wszyscy |
+| GET, POST | `/register` | `SecurityController::register` | wszyscy |
+| POST | `/logout` | `SecurityController::logout` | zalogowani, token CSRF |
+| GET, POST | `/prices/new` | `PriceController::create` | zalogowani (inaczej przekierowanie do `/login`) |
+| GET | `/admin/prices` | `PriceController::pending` | rola `admin` (inaczej 403) |
+
 ## Struktura projektu
 
 - `public/` – jedyny katalog dostępny z przeglądarki; `index.php` to front controller
 - `public/views/` – widoki HTML
 - `src/Routing.php` – router z białą listą tras
-- `src/controllers/` – kontrolery (dziedziczą po `AppController`)
+- `src/controllers/` – kontrolery (dziedziczą po `AppController`: render, przekierowania, sesja, CSRF, role)
+- `src/models/` – modele danych (`Place`, `Price`, `Product`, `User`), bez SQL
+- `src/repositories/` – cały SQL (PDO, prepared statements) i mapowanie wierszy na modele
+- `src/Database.php` – połączenie PDO z danymi z `.env`
 - `docker/` – Dockerfile i konfiguracje usług
 
 ## Zasady developmentu
@@ -66,6 +91,15 @@ docker compose exec php composer dump-autoload
 erDiagram
     PLACES ||--o{ PRICE_REPORTS : "ma ceny"
     PRODUCTS ||--o{ PRICE_REPORTS : "jest wyceniany"
+    USERS |o--o{ PRICE_REPORTS : "zgłasza"
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK "unikalny bez względu na wielkość liter"
+        varchar password_hash "password_hash()"
+        varchar role "user | admin"
+        timestamptz created_at
+    }
     PLACES {
         bigint id PK
         varchar name
@@ -83,6 +117,7 @@ erDiagram
         bigint id PK
         bigint place_id FK "ON DELETE CASCADE"
         bigint product_id FK "ON DELETE RESTRICT"
+        bigint user_id FK "ON DELETE SET NULL"
         numeric price "CHECK > 0"
         varchar status "pending | accepted | rejected"
         timestamptz created_at
@@ -91,3 +126,9 @@ erDiagram
 
 Schemat i dane demonstracyjne (`docker/db/*.sql`) ładują się automatycznie przy pierwszym uruchomieniu pustej bazy.
 Reset bazy: `docker compose down -v && docker compose up -d`.
+
+Dodanie tabeli użytkowników do już istniejącej bazy (bez kasowania danych):
+
+```bash
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < docker/db/03-users.sql
+```
